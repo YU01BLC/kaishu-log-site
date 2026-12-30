@@ -64,7 +64,7 @@ const privacyPages = [
       "非パーソナライズ広告のみ",
       "今回のproduction releaseはiOS / App Store版のみ",
       "施行日: 2026-07-15",
-      "最終更新日: 2026-09-02",
+      "最終更新日: 2026-12-30",
     ],
   },
   {
@@ -82,7 +82,7 @@ const privacyPages = [
       "non-personalized ads only",
       "This production release is for iOS / the App Store only",
       "Effective: 2026-07-15",
-      "Last updated: 2026-09-02",
+      "Last updated: 2026-12-30",
     ],
   },
   {
@@ -100,7 +100,7 @@ const privacyPages = [
       "仅请求非个性化广告",
       "本次生产发布仅面向iOS / App Store版本",
       "生效日期：2026-07-15",
-      "最后更新：2026-09-02",
+      "最后更新：2026-12-30",
     ],
   },
   {
@@ -118,7 +118,7 @@ const privacyPages = [
       "僅請求非個人化廣告",
       "本次production release僅適用於iOS / App Store版本",
       "生效日期：2026-07-15",
-      "最後更新：2026-09-02",
+      "最後更新：2026-12-30",
     ],
   },
   {
@@ -136,7 +136,7 @@ const privacyPages = [
       "비개인 맞춤 광고만 요청",
       "이번 production release는 iOS / App Store 버전만 대상",
       "시행일: 2026-07-15",
-      "최종 업데이트: 2026-09-02",
+      "최종 업데이트: 2026-12-30",
     ],
   },
 ];
@@ -159,7 +159,7 @@ const supportMailBody = [
   "表示されたエラー：",
   "お問い合わせ内容：",
 ].join("\n");
-const supportMailto = `mailto:kaishulog.support@gmail.com?subject=${encodeURIComponent(supportMailSubject)}&body=${encodeURIComponent(supportMailBody)}`;
+const supportMailto = `mailto:next.system.lab@gmail.com?subject=${encodeURIComponent(supportMailSubject)}&body=${encodeURIComponent(supportMailBody)}`;
 
 function walk(path) {
   if (statSync(path).isFile()) return [path];
@@ -258,10 +258,16 @@ for (const page of [
   if (!mailtos.includes(supportMailto))
     violations.push(`${page} does not use the canonical support mailto`);
 }
-for (const { file } of privacyPages) {
+for (const { file } of pages) {
   if (!existsSync(join(root, file))) continue;
   const contents = readFileSync(join(root, file), "utf8");
-  if (!/href="mailto:kaishulog\.support@gmail\.com(?:\?|\")/i.test(contents))
+  const addresses = [...contents.matchAll(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi)].map(
+    ([address]) => address,
+  );
+  if (addresses.some((email) => email !== "next.system.lab@gmail.com"))
+    violations.push(`${file} has an unexpected email address`);
+  if (privacyPages.some((page) => page.file === file) &&
+      !/href="mailto:next\.system\.lab@gmail\.com(?:\?|")/i.test(contents))
     violations.push(`${file} does not link to the support email`);
 }
 for (const [page, requiredText] of Object.entries({
@@ -285,7 +291,7 @@ for (const [page, requiredText] of Object.entries({
     "GitHub Pagesでホスティングされています",
     "GitHubはセキュリティ目的でIPアドレス等を処理する可能性があります",
     "施行日: 2026-07-15",
-    "最終更新日: 2026-09-02",
+    "最終更新日: 2026-12-30",
     "https://policies.google.com/technologies/ads",
   ],
   "terms/index.html": [
@@ -294,7 +300,7 @@ for (const [page, requiredText] of Object.entries({
     "データ消失を完全に防ぐことはできません",
     "排除または制限できない責任まで否定するものではありません",
     "制定日: 2026-07-15",
-    "最終改定日: 2026-07-15",
+    "最終改定日: 2026-12-30",
   ],
 })) {
   const contents = readFileSync(join(root, page), "utf8").replace(/\s+/g, " ");
